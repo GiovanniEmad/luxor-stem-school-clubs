@@ -2,8 +2,14 @@ import {PGlite} from "@electric-sql/pglite"
 import {readFileSync} from "node:fs"
 import {createHmac,pbkdf2Sync,randomUUID} from "node:crypto"
 import {handle} from "../app/api/server.ts"
-import {services} from "../lib/db.ts"
+import {services,connectionOptions} from "../lib/db.ts"
 import assert from "node:assert/strict"
+const cfg=connectionOptions("postgres://user:fake@aws-0-eu-west-1.pooler.supabase.com:6543/postgres?sslmode=require&supa=base")
+assert.equal(new URL(cfg.connectionString).searchParams.has("sslmode"),false)
+assert.equal(new URL(cfg.connectionString).searchParams.get("supa"),"base")
+assert.equal(cfg.ssl.rejectUnauthorized,true)
+assert.ok(cfg.ssl.ca.at(-1).includes("BEGIN CERTIFICATE"))
+assert.equal(connectionOptions("postgres://localhost:5432/test").ssl.ca,undefined)
 const db=new PGlite()
 await db.exec(readFileSync("supabase/migrations/202612300001_clubs.sql","utf8"))
 const password=randomUUID(),pepper=randomUUID(),salt=randomUUID()

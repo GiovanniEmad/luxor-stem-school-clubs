@@ -1,5 +1,7 @@
 # Luxor STEM School Clubs
 
+[Open Luxor STEM School Clubs](https://luxor-stem-school-clubs.vercel.app) · [Club directory](https://luxor-stem-school-clubs.vercel.app/#clubs) · [Files and videos](https://luxor-stem-school-clubs.vercel.app/#resources)
+
 A bilingual hub for students at Luxor STEM School, Egypt. Find a club, browse workshops, read a worksheet or watch a lesson. The web interface supports English and Arabic with right-to-left navigation.
 
 [دليل الاستخدام بالعربي](docs/AR.md) · [Deployment](docs/DEPLOY.md) · [Roles and data](docs/PLATFORM.md) · [Android and Windows](docs/CLIENTS.md) · [Testing](docs/TESTING.md)

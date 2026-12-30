@@ -1,4 +1,6 @@
 import {Pool} from "pg"
+import {rootCertificates} from "node:tls"
+import {supabaseCA} from "./supabase-ca"
 type Param=string|number|null
 type Query=(query:string,args?:unknown[])=>Promise<{rows:any[],rowCount?:number|null,affectedRows?:number}>
 export type Client={query:Query,release?:()=>void}
@@ -59,10 +61,20 @@ export function services(pool:Database,pepper:string,initial:string){
  }}
  return {DB,BUCKET,PASSWORD_PEPPER:pepper,PRESIDENT_INITIAL_HASH:initial}
 }
+// pg parses sslmode after the provided options and can drop a custom CA.
+export function connectionOptions(connectionString:string){
+ const url=new URL(connectionString)
+ const supabase=url.hostname.endsWith(".pooler.supabase.com")||/^db\.[a-z0-9]+\.supabase\.co$/.test(url.hostname)
+ if(supabase){
+   for(const key of ["ssl","sslmode","sslrootcert","sslkey","sslcert","uselibpqcompat"]) url.searchParams.delete(key)
+   return {connectionString:url.toString(),ssl:{rejectUnauthorized:true,ca:[...rootCertificates,supabaseCA]}}
+ }
+ return {connectionString,ssl:{rejectUnauthorized:true}}
+}
 let pool:Pool|undefined
 export function runtimeServices(){
  const connectionString=process.env.DATABASE_URL||process.env.POSTGRES_URL
  if(!connectionString||!process.env.PASSWORD_PEPPER||!process.env.PRESIDENT_INITIAL_HASH)throw Error("Missing server configuration")
- pool??=new Pool({connectionString,ssl:{rejectUnauthorized:true},max:3,idleTimeoutMillis:12000,connectionTimeoutMillis:8000})
+ pool??=new Pool({...connectionOptions(connectionString),max:3,idleTimeoutMillis:12000,connectionTimeoutMillis:8000})
  return services(pool,process.env.PASSWORD_PEPPER,process.env.PRESIDENT_INITIAL_HASH)
 }

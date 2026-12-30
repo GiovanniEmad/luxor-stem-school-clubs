@@ -268,7 +268,8 @@ export async function handle(req:Request,env:ReturnType<typeof services>):Promis
     return reply({me,roles,members,clubs,posts,saved:saved.map(r=>r.post)})
   }catch(err){
     if(err instanceof Failure)return reply({error:err.message},err.status)
-    console.error("Club operation failed",err instanceof Error?err.name:"unknown",process.env.NODE_ENV==="test"?(err as Error).message:"")
+    const code=err instanceof Error&&"code" in err?String(err.code):""
+    console.error("Club operation failed",/^[A-Z0-9_]{4,55}$/.test(code)?code:"unknown",process.env.NODE_ENV==="test"?(err as Error).message:"")
     return reply({error:"server"},500)
   }
 }

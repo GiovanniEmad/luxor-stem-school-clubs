@@ -20,6 +20,8 @@ The GitHub project runs as a Next.js application. The hosted preview and a Verce
 
 ## Maintenance
 
+For Supabase poolers and direct database hosts, [the server adapter](../lib/db.ts) loads the public [Supabase root certificate](https://supabase.com/docs/guides/platform/ssl-enforcement) alongside Node’s trusted roots. It preserves certificate and hostname checks when the marketplace URL contains an sslmode parameter. Renew the bundled CA before 26 April 2031 or on provider rotation.
+
 Keep backups of the database and private configuration separately. The app uses the server API only. There are no anonymous or authenticated Supabase Data API policies on the private school tables. Binary content is stored as bounded PostgreSQL byte arrays. The 4 MB combined limit is enforced in the editor. Use a trusted external link for larger materials.
 
 [Supabase connection guide](https://supabase.com/docs/guides/database/connecting-to-postgres) · [Vercel Next.js guide](https://vercel.com/docs/frameworks/full-stack/nextjs)
