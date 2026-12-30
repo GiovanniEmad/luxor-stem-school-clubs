@@ -4,7 +4,7 @@ A bilingual hub for students at Luxor STEM School, Egypt. Find a club, browse wo
 
 [دليل الاستخدام بالعربي](docs/AR.md) · [Deployment](docs/DEPLOY.md) · [Roles and data](docs/PLATFORM.md) · [Android and Windows](docs/CLIENTS.md) · [Testing](docs/TESTING.md)
 
-![Illustration of an astronaut above the Luxor skyline](public/space.webp)
+![Home page showing the club feed and search controls](docs/images/desktop.jpg)
 
 ## Start here
 
