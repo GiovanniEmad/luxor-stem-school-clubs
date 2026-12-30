@@ -1,0 +1,8 @@
+clients/
+tests/
+docs/
+.github/
+.git/
+*.apk
+*.exe
+.env*
