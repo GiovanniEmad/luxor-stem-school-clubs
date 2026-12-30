@@ -17,3 +17,9 @@ jobs:
       - run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: '1'
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: clients/windows/go.mod
+          cache-dependency-path: clients/windows/go.sum
+      - name: Test navigation and build the Windows application
+        run: bash clients/windows/build.sh

@@ -11,7 +11,9 @@
     "test": "node --import tsx tests/postgres.mjs && node --import tsx tests/interface.mjs && npm run clients && node tests/clients.mjs",
     "init:admin": "node scripts/initial-password.mjs",
     "db:apply": "node scripts/database.mjs",
-    "clients": "node --import tsx clients/bundle.mjs"
+    "clients": "node --import tsx clients/bundle.mjs",
+    "prebuild": "node scripts/pdf.mjs",
+    "predev": "node scripts/pdf.mjs"
   },
   "engines": {
     "node": "24.x"
@@ -19,6 +21,7 @@
   "dependencies": {
     "lucide-react": "^1.31.0",
     "next": "16.3.4",
+    "pdfjs-dist": "6.5.438",
     "pg": "^8.16.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"
@@ -31,8 +34,8 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "jsdom": "^26.1.0",
+    "sharp": "0.35.6",
     "tsx": "^4.20.0",
-    "typescript": "5.9.3",
-    "sharp": "0.35.6"
+    "typescript": "5.9.3"
   }
 }

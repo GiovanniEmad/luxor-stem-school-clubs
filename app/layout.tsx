@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./apps.css";
 export const metadata: Metadata = {
   title: "Luxor STEM School Clubs",
   description: "Explore student clubs, discover workshops and follow news from Luxor STEM School.",

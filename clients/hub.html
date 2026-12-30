@@ -31,13 +31,13 @@ footer{color:#aaaece;font-size:14px;margin:26px auto 35px}#hostname{overflow-wra
 <body>
 <header><div dir="ltr"><img src="@LOGO@" alt=""><b>Luxor STEM<br><span>School Clubs</span></b></div><button id="lang">العربية</button></header>
 <main>
-<div class="hero"><div><small data-ar="الأقصر، مصر">LUXOR, EGYPT</small><h1 dir="ltr">Luxor STEM<br><span>School Clubs</span></h1><button class="primary" data-live="home" data-ar="افتح المنصة أونلاين">Open school hub</button></div><img src="@SPACE@" alt=""></div>
+<div class="hero"><div><small data-ar="المكتبة بدون إنترنت">OFFLINE LIBRARY</small><h1 dir="ltr">Luxor STEM<br><span>School Clubs</span></h1><button class="primary" data-live="home" data-ar="الرجوع للمنصة">Reconnect</button></div><img src="@SPACE@" alt=""></div>
 <nav><button id="clubs" class="active" data-ar="النوادي">Clubs</button><button id="lessons" data-ar="المكتبة">Library</button><button data-live="events" data-ar="الفعاليات أونلاين">Live events</button></nav>
 <div id="directory"><div class="row"><h2 data-ar="دليل النوادي">Club directory</h2><input type="search" id="search" aria-label="Search clubs" placeholder="Search 12 clubs"></div><section id="tiles"></section><p id="empty" hidden data-ar="مفيش نادي بالاسم ده.">No clubs match your search.</p></div>
 <div hidden id="resources"><div class="row"><h2 data-ar="دروس بدون إنترنت">Offline lessons</h2><button class="primary" data-ar="كل الملفات والفيديوهات أونلاين" data-live="resources">All online resources</button></div>
 <section class="learn"><article><video src="@VIDEO@" controls playsinline preload="metadata"></video><div><small>Physics Club</small><h3 data-ar="إزاي المنشور بيفصل الألوان؟">How a prism separates light</h3><p data-ar="شوف كل لون بيغيّر اتجاهه قد إيه لما يخرج من الزجاج.">Compare the paths of red and violet light.</p></div></article>
 <article><div><small>Math Club</small><h3 data-ar="مربعات الأعداد">Square numbers</h3><p data-ar="لو عندك مربع من ٩ صفوف في ٩ أعمدة، هتزود كام نقطة عشان تعمله ١٠ في ١٠؟">How many dots must you add to turn a 9 by 9 square into a 10 by 10 square?</p><input id="answer" inputmode="numeric" type="number" aria-label="Number of dots"><div id="result" role="status"></div><button id="check" data-ar="راجع إجابتي">Check answer</button></div></article></section></div>
-<footer><span data-ar="الدليل والدروس متاحين من غير إنترنت. الحسابات والمنشورات الجديدة بتفتح في متصفح الجهاز.">Browse clubs and lessons offline. Your account and live posts open in your browser.</span><br><span id="hostname" dir="ltr"></span></footer></main>
+<footer><span data-ar="الدروس والدليل متاحين من غير إنترنت. اتصل بالنت عشان تسجّل دخول وتشوف الجديد.">Your saved lessons work offline. Reconnect to sign in or see new posts.</span><br><span id="hostname" dir="ltr"></span></footer></main>
 <script>
 const clubData=@CLUBS@, base="@PORTAL@"
 let arabic=false
@@ -60,7 +60,7 @@ function show(b){$("resources").hidden=!b;$("directory").hidden=b;$("clubs").cla
 $("clubs").onclick=()=>show(false);$("lessons").onclick=()=>show(true);$("search").oninput=render
 $("check").onclick=()=>{$("result").textContent=Number($("answer").value)===19?t("Correct! 100 − 81 = 19.","صح! الفرق بين ١٠٠ و٨١ هو ١٩."):t("Try subtracting 9² from 10².","جرّب تطرح مربع ٩ من مربع ١٠.")}
 document.addEventListener("click",e=>{const path=e.target.dataset.live;if(!path)return
- if(window.openClub)window.openClub(path);else window.location.href=base+"/#"+path
+ if(/^(home|resources|events|clubs\/[a-z0-9-]+)$/.test(path))location.replace(base+"/?app="+(/Android/i.test(navigator.userAgent)?"android":"windows")+"#"+path)
 })
 render()
 </script></body></html>

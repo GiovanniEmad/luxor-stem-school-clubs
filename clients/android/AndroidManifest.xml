@@ -1,6 +1,7 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="eg.luxorstem.clubs" android:versionCode="1" android:versionName="1.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="eg.luxorstem.clubs" android:versionCode="2" android:versionName="2.0.0">
+<uses-permission android:name="android.permission.INTERNET"/>
 <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
-<application android:allowBackup="false" android:label="Luxor STEM Clubs" android:icon="@drawable/planet" android:theme="@android:style/Theme.Material.NoActionBar" android:usesCleartextTraffic="false" android:supportsRtl="true">
+<application android:enableOnBackInvokedCallback="false" android:allowBackup="false" android:label="Luxor STEM Clubs" android:icon="@drawable/launcher" android:theme="@android:style/Theme.Material.NoActionBar" android:usesCleartextTraffic="false" android:supportsRtl="true">
 <activity android:name=".ClubActivity" android:exported="true" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|keyboardHidden">
 <intent-filter>
 <action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/>

@@ -16,3 +16,10 @@ dist/
 .DS_Store
 clients/windows/dist/
 next-env.d.ts
+
+clients/windows/dist-icon.png
+clients/windows/*.syso
+public/pdfjs/
+clients/windows/dist-build/
+!public/downloads/v2.0.0/LuxorSTEMClubs-Android.apk
+!public/downloads/v2.0.0/LuxorSTEMClubs-Windows.exe

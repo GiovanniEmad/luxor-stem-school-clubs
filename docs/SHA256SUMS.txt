@@ -1,0 +1,2 @@
+13eaebe86c32703f2bedca54f018a15f0631d9770059eb528e5d7cdb9e24734b  LuxorSTEMClubs-Android.apk
+d2cee28010a76139466d32dcb3e11aace29cc6fb477900029bc42d106a063698  LuxorSTEMClubs-Windows.exe

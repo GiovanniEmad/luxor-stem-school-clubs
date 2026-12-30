@@ -1,6 +1,8 @@
 "use client"
 import {useEffect,useRef,useState,type FormEvent} from "react"
-import {FileText,Film,Search,MapPin,Bookmark,Compass,CalendarDays,Globe2,Menu,X,SlidersHorizontal,LogOut,LayoutDashboard,Clock3,Plus,PenLine,Link2,RefreshCw,BookmarkCheck,Orbit,LockKeyhole} from "lucide-react"
+import {Reader} from "./reader"
+import {Apps} from "./apps"
+import {House,LibraryBig,Download,CloudOff,ArrowLeft,FileText,Film,Search,MapPin,Bookmark,Compass,CalendarDays,Globe2,Menu,X,SlidersHorizontal,LogOut,LayoutDashboard,Clock3,Plus,PenLine,Link2,RefreshCw,BookmarkCheck,Orbit,LockKeyhole} from "lucide-react"
 import {type Data,type Post,coverFor,isPDF,isVideo,resourceUrl,empty,canManage} from "./model"
 import {Arabic,Logo,Modal,AuthFields,Mark,Select,Badge,Submit,errors,roleText,resizeCover} from "./ui"
 import {Dashboard,ClubForm,PostForm,RoleForm,type Popup} from "./manage"
@@ -10,6 +12,7 @@ function Sky(){
 }
 const formData=(obj:Record<string,string>)=>{const f=new FormData();for(const [k,v] of Object.entries(obj))f.set(k,v);return f}
 export default function Home(){
+ const [device,setDevice]=useState(""),[reading,readPDF]=useState(false)
  const [d,update]=useState<Data>(empty),[ar,language]=useState(false),[route,setRoute]=useState("home")
  const [loaded,ready]=useState(false),[failed,fail]=useState(false),[busy,setBusy]=useState(false)
  const [popup,setPopup]=useState<Popup|null>(null),[err,error]=useState(""),[notice,notify]=useState("")
@@ -24,7 +27,7 @@ export default function Home(){
  const home=route==="home",events=route==="events",saved=route==="saved",clubs=route==="clubs"
  const focus=route.startsWith("clubs/")?clubBy(route.slice(6)):undefined
  const focusedPost=d.posts.find(p=>p.id===popup?.id)
- function open(p:Popup){setPopup(p);error("");toggleMenu(false)}
+ function open(p:Popup){readPDF(false);setPopup(p);error("");toggleMenu(false)}
  function close(){if(busy)return;setPopup(null);saveAfter("");error("")}
  function navigate(path:string){
    toggleMenu(false);setPopup(null);query("");filterBy("");more(9);past(false);chooseKind("all");setRoute(path);window.scrollTo({top:0,behavior:"instant"})
@@ -43,13 +46,15 @@ export default function Home(){
      if(params.has("post")){
        const id=params.get("post")!
        if(data.posts.some(p=>p.id===id))open({type:"detail",id})
-       history.replaceState(null,"",location.pathname+location.hash)
+       history.replaceState(null,"",location.pathname+(params.has("app")?"?app="+params.get("app"):"")+location.hash)
      }
    }catch{if(!silent&&v===version.current)fail(true)}
  }
  useEffect(()=>{
+   const client=new URLSearchParams(location.search).get("app")
+   if(client==="android"||client==="windows")setDevice(client)
    language(localStorage.getItem("luxor-language")==="ar")
-   const read=()=>{const p=location.hash.slice(1);navigate(/^(clubs(\/[a-z0-9-]+)?|events|resources|saved|dashboard|home)$/.test(p)?p:"home")}
+   const read=()=>{const p=location.hash.slice(1);navigate(/^(clubs(\/[a-z0-9-]+)?|events|resources|saved|dashboard|home|apps)$/.test(p)?p:"home")}
    read();void reload()
    const onVisible=()=>{if(!document.hidden)void reload(true)}
    window.addEventListener("hashchange",read);document.addEventListener("visibilitychange",onVisible)
@@ -127,6 +132,8 @@ export default function Home(){
      </div>
    </article>
  }
+ const apps=route==="apps"&&!device
+ const navIcons=[House,Compass,CalendarDays,LibraryBig,Bookmark,LayoutDashboard]
  const nav=[["home",t("Home","الرئيسية")],["clubs",t("Clubs","النوادي")],["events",t("Events","الفعاليات")],["resources",t("Resources","الموارد")],["saved",t("Saved","المحفوظات")],...(staff?[["dashboard",t("Dashboard","الإدارة")]]:[])]
  const langBtn=<button className="lang" title={t("العربية","English")} onClick={()=>{language(!ar);localStorage.setItem("luxor-language",ar?"en":"ar");toggleMenu(false)}}><Globe2 size={18}/>{t("العربية","English")}</button>
  const accounts=me?<button className="profile" aria-label={t("My account","حسابي")} onClick={()=>open({type:"profile"})}>{me.name.split(" ").map(s=>s[0]).slice(0,2).join("").toUpperCase()}</button>:<><button className="signin" onClick={()=>auth(false)}>{t("Sign in","دخول")}</button><button className="btn primary signup" onClick={()=>auth(true)}>{t("Sign up","حساب جديد")}</button></>
@@ -140,14 +147,15 @@ export default function Home(){
  })[popup.type]
  const deletion=popup&&["remove","deletePost","deleteClub","removeSamples"].includes(popup.type)
  const list=clubs?found:items
- return <Arabic.Provider value={ar}><div className="app" dir={ar?"rtl":"ltr"}>
+ return <Arabic.Provider value={ar}><div className={"app"+(device?" installed "+device:"")} dir={ar?"rtl":"ltr"}>
   <header><div className="wrap nav-wrap">
     <Logo/>
     <nav className={menu?"expanded":""} aria-label={t("Main menu","القائمة الرئيسية")}>
-      {nav.map(([path,label])=><a href={"#"+path} key={path} onClick={()=>{toggleMenu(false);if(route===path){reset();window.scrollTo({top:0,behavior:"smooth"})}}} className={route.split("/")[0]===path?"active":""}>{label}</a>)}
+      {nav.map(([path,label],index)=>{const Icon=navIcons[index];return <a href={"#"+path} key={path} onClick={()=>{toggleMenu(false);if(route===path){reset();window.scrollTo({top:0,behavior:"smooth"})}}} className={route.split("/")[0]===path?"active":""}>{device&&<Icon size={21}/>}{label}</a>})}
+      {!device?<a href="#apps" className={"get-app"+(apps?" active":"")} onClick={()=>toggleMenu(false)}><Download size={17}/>{t("Apps","التطبيقات")}</a>:<a className="offline-link" href="/__offline"><CloudOff size={18}/>{t("Offline library","مكتبة بدون إنترنت")}</a>}
       {langBtn}
     </nav>
-    <div className="account">{langBtn}{accounts}<button className="hamburger icon" onClick={()=>toggleMenu(!menu)} aria-expanded={menu} aria-label={t("Menu","القائمة")}>{menu?<X/>:<Menu/>}</button></div>
+    <div className="account">{device&&<a href="/__offline" className="icon offline-icon" aria-label={t("Offline library","مكتبة بدون إنترنت")}><CloudOff size={19}/></a>}{langBtn}{accounts}<button className="hamburger icon" onClick={()=>toggleMenu(!menu)} aria-expanded={menu} aria-label={t("Menu","القائمة")}>{menu?<X/>:<Menu/>}</button></div>
   </div></header>
   {menu&&<div className="scrim" onClick={()=>toggleMenu(false)}/>}
   <main>
@@ -160,7 +168,7 @@ export default function Home(){
       <div className="actions"><a className="btn primary" href="#clubs"><Compass/>{t("Explore clubs","استكشف النوادي")}</a><a className="btn quiet" href="#events"><CalendarDays/>{t("View events","الفعاليات")}</a></div>
     </div>
   </section>}
-  {route==="dashboard"&&staff?<Dashboard data={d} open={open}/>:route==="dashboard"&&loaded?<section className="wrap section empty"><LockKeyhole/><h2>{t("Leadership access required","الدخول لمسؤولي النوادي")}</h2>{!me&&<button className="btn primary" onClick={()=>auth(false)}>{t("Sign in","تسجيل الدخول")}</button>}</section>:
+  {apps?<div className="download-page"><div className="wrap"><a className="link" href="#home"><ArrowLeft size={18}/>{t("Back home","الرجوع للرئيسية")}</a></div><Apps/></div>:route==="dashboard"&&staff?<Dashboard data={d} open={open}/>:route==="dashboard"&&loaded?<section className="wrap section empty"><LockKeyhole/><h2>{t("Leadership access required","الدخول لمسؤولي النوادي")}</h2>{!me&&<button className="btn primary" onClick={()=>auth(false)}>{t("Sign in","تسجيل الدخول")}</button>}</section>:
   <section className={"wrap section feed"+(home?" home":"")} id="feed">
     {focus&&<div className="club-intro"><a className="link" href="#clubs">{t("All clubs","كل النوادي")}</a><h1><Mark index={focus.icon}/>{focus.name}</h1><p>{focus.about}</p>{canManage(d,focus.id)&&<button className="btn primary" onClick={()=>open({type:"post",club:focus.id})}><Plus/>{t("New post","منشور جديد")}</button>}</div>}
     <div className="bar feedbar">
@@ -181,20 +189,24 @@ export default function Home(){
       <div className="cover"><img alt="" loading="lazy" src={d.posts.find(p=>p.club===c.id)?.cover||coverFor(c)}/></div><div className="card-content"><h3><Mark index={c.icon}/>{c.name}</h3><p dir="auto">{c.about}</p><small>{d.posts.filter(p=>p.club===c.id).length} {t("posts","منشورات")}{!!c.sample&&t(" · Sample club"," · نادي تجريبي")}</small></div></a>):items.slice(0,count).map(card)}</div>
      {!clubs&&list.length>count&&<button className="btn quiet load" onClick={()=>more(count+9)}>{t("Show more","عرض المزيد")}</button>}</>}
   </section>}
+  {home&&!device&&<Apps/>}
   </main>
-  <footer><div className="wrap"><Logo/><span>{t("Luxor STEM School Clubs","نوادي مدرسة الأقصر للمتفوقين")} © {new Date().getFullYear()}</span></div></footer>
+  {device&&<div className="dock" role="navigation" aria-label={t("Quick access","الوصول السريع")}>
+   {nav.slice(0,5).map(([path,label],index)=>{const Icon=navIcons[index];return <a key={path} aria-current={route.split("/")[0]===path?"page":undefined} href={"#"+path} onClick={()=>toggleMenu(false)}><Icon size={21}/>{label}</a>})}
+  </div>}
+  <footer><div className="wrap"><Logo/>{!device&&<a href="#apps" className="link"><Download size={17}/>{t("Download the apps","تحميل التطبيقات")}</a>}<span>{t("Luxor STEM School Clubs","نوادي مدرسة الأقصر للمتفوقين")} © {new Date().getFullYear()}</span></div></footer>
   {popup&&<Modal key={popup.type} close={close} title={modalTitle||""} wide={popup.type==="post"||popup.type==="detail"}>
    {popup.type==="detail"&&focusedPost?<div className="detail">
-    {isVideo(focusedPost)?<video className="movie" aria-label={focusedPost.title} controls playsInline preload="metadata" poster={focusedPost.cover} src={resourceUrl(focusedPost)}/>:<img src={focusedPost.cover} alt=""/>}<div className="between"><Badge category={focusedPost.category}/>{!!focusedPost.sample&&<small>{t("Sample post","منشور تجريبي")}</small>}</div>
+    {reading&&isPDF(focusedPost)?<Reader source={resourceUrl(focusedPost)} title={focusedPost.title}/>:isVideo(focusedPost)?<video className="movie" aria-label={focusedPost.title} controls playsInline preload="metadata" poster={focusedPost.cover} src={resourceUrl(focusedPost)}/>:<img src={focusedPost.cover} alt=""/>}<div className="between"><Badge category={focusedPost.category}/>{!!focusedPost.sample&&<small>{t("Sample post","منشور تجريبي")}</small>}</div>
     <h2 dir="auto">{focusedPost.title}</h2>
     {focusedPost.event_at&&<div className="event-info"><span><CalendarDays/>{date(focusedPost,true)} {t("(Egypt)","بتوقيت مصر")}</span><span><MapPin/>{focusedPost.venue}</span></div>}
     <p dir="auto">{focusedPost.body}</p>
     {focusedPost.attachment&&<div className="attachment">
      {isVideo(focusedPost)?<Film/>:<FileText/>}<span>{focusedPost.filename}</span>
-     {isPDF(focusedPost)&&<a target="_blank" rel="noreferrer" className="link" href={resourceUrl(focusedPost)}>{t("Read","قراءة")}</a>}
+     {isPDF(focusedPost)&&<a className="link" href={resourceUrl(focusedPost)} onClick={e=>{e.preventDefault();readPDF(!reading);e.currentTarget.closest("dialog")?.scrollTo(0,0)}}>{reading?t("Close PDF","إغلاق الملف"):t("Read","قراءة")}</a>}
      <a className="link" href={resourceUrl(focusedPost)} download={focusedPost.filename}>{t("Download","تحميل")}</a>
     </div>}
-    <div className="actions">{focusedPost.link&&<a className="btn primary" href={focusedPost.link} target="_blank" rel="noreferrer">{t("Open link","فتح الرابط")}</a>}{bookmark(focusedPost,true)}
+    <div className="actions">{focusedPost.link&&<a className="btn primary" href={focusedPost.link} target={device?"_self":"_blank"} rel="noreferrer">{t("Open link","فتح الرابط")}</a>}{bookmark(focusedPost,true)}
       <button className="btn quiet" onClick={async()=>{const url=location.origin+"/?post="+focusedPost.id;try{await navigator.clipboard.writeText(url);notify(t("Link copied","تم نسخ الرابط"))}catch{error(url)}}}><Link2/>{t("Copy link","نسخ الرابط")}</button>
       {canManage(d,focusedPost.club)&&<button className="btn quiet" onClick={()=>open({type:"post",id:focusedPost.id})}><PenLine/>{t("Edit","تعديل")}</button>}</div>
     <button className="link" onClick={()=>go("clubs/"+focusedPost.club)}>{t("View club","صفحة النادي")}</button>

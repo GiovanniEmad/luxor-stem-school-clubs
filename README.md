@@ -2,11 +2,24 @@
 
 [Open Luxor STEM School Clubs](https://luxor-stem-school-clubs.vercel.app) · [Club directory](https://luxor-stem-school-clubs.vercel.app/#clubs) · [Files and videos](https://luxor-stem-school-clubs.vercel.app/#resources)
 
+[Download the apps](https://luxor-stem-school-clubs.vercel.app/#apps) · [Release history](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+
 A bilingual hub for students at Luxor STEM School, Egypt. Find a club, browse workshops, read a worksheet or watch a lesson. The web interface supports English and Arabic with right-to-left navigation.
 
 [دليل الاستخدام بالعربي](docs/AR.md) · [Deployment](docs/DEPLOY.md) · [Roles and data](docs/PLATFORM.md) · [Android and Windows](docs/CLIENTS.md) · [Testing](docs/TESTING.md)
 
 ![Home page showing the club feed and search controls](docs/images/desktop.jpg)
+
+## Android and Windows
+
+| Platform | Download | Requirements |
+| --- | --- | --- |
+| Android | [LuxorSTEMClubs-Android.apk](https://luxor-stem-school-clubs.vercel.app/downloads/v2.0.0/LuxorSTEMClubs-Android.apk) | Android 8+ |
+| Windows | [LuxorSTEMClubs-Windows.exe](https://luxor-stem-school-clubs.vercel.app/downloads/v2.0.0/LuxorSTEMClubs-Windows.exe) | Windows 10/11 x64 and WebView2 |
+
+[GitHub Releases](https://github.com/GiovanniEmad/luxor-stem-school-clubs/releases) · [Check the downloads](docs/SHA256SUMS.txt) · [Installation and build guide](docs/CLIENTS.md)
+
+<p align="center"><img src="public/android-app.webp" width="21%" alt="Android navigation and feed"> <img src="public/windows-app.webp" width="72%" alt="Windows navigation and feed"></p>
 
 ## Start here
 
@@ -51,6 +64,6 @@ For an interactive development site, copy `.env.example` to `.env.local` with **
 - A server API that validates membership, enforces role scope and uses expiring sessions.
 - A private PostgreSQL schema for Supabase with role assignments, posts, bookmarks and file storage.
 - Search, per-club feeds, event dates in Egypt local time, downloadable documents and video playback.
-- Android and Windows companion clients with an offline directory, a physics video and a maths activity. Account actions and current posts use the live website in a browser.
+- Android and Windows apps with in-app accounts, publishing, PDF reading and video playback, plus a bundled offline directory and lessons.
 
-The starter posts and event dates are examples. The president can remove them without deleting the 12 official clubs. This repository contains source and examples only. Account secrets, signing keys and live student data are excluded.
+The starter posts and event dates are examples. The president can remove them without deleting the 12 official clubs. Account secrets, signing keys and live student data are excluded.
